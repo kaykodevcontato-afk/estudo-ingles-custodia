@@ -192,3 +192,5 @@ function responderVF(resp,btn){
   <button class="btn" onclick="vfSessao.i++;mostrarVF()">${vfSessao.i+1>=vfSessao.itens.length?'Ver resultado':'Próximo →'}</button>`;
 }
 progresso();inicio();
+
+document.getElementById('zerar').onclick=()=>{if(confirm('Zerar tudo e refazer as questões do começo?')){localStorage.removeItem('englishpro');location.reload()}};
