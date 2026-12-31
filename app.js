@@ -16,7 +16,7 @@ function progresso(){
 function embaralhar(a){return [...a].sort(()=>Math.random()-.5)}
 function ir(view){
   document.querySelectorAll('#menu button').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
-  ({inicio,ranking,aulas,vf,flash,quiz,simulado,erros,desempenho,plano}[view]||inicio)();
+  ({inicio,mentor,ranking,aulas,vf,flash,quiz,simulado,erros,desempenho,plano}[view]||inicio)();
   window.scrollTo(0,0);
 }
 document.querySelectorAll('#menu button').forEach(b=>b.onclick=()=>ir(b.dataset.view));
@@ -110,7 +110,7 @@ function continuarSessao(){
   sessao=estado.sessaoSalva;mostrarQuestao();
 }
 function exportarBackup(){
-  const dados={app:'EnglishPro',versao:'1.4.0',exportadoEm:new Date().toISOString(),estado:estado};
+  const dados={app:'EnglishPro',versao:'1.5.0',exportadoEm:new Date().toISOString(),estado:estado};
   const blob=new Blob([JSON.stringify(dados,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='englishpro-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
@@ -247,6 +247,57 @@ function responderVF(resp,btn){
   btn.classList.add(certa?'certa':'errada');
   document.getElementById('coment').innerHTML=`<div class="coment">${certa?'✅ <b>Correto!</b>':'❌ <b>Errado.</b> É <b>'+(it[2]?'Verdadeiro':'Falso')+'</b>'}<br>${it[3]}</div>
   <button class="btn" onclick="vfSessao.i++;mostrarVF()">${vfSessao.i+1>=vfSessao.itens.length?'Ver resultado':'Próximo →'}</button>`;
+}
+
+
+function projecaoPontos(){
+  const stats=estado.stats||{};const pesos={tec:12.5,leg:12.5,ing:37.5,ped:37.5};let total=0,comDados=0;
+  for(const k in pesos){const st=stats[k];if(st&&st.t>=3){total+=st.a/st.t*pesos[k];comDados++;}}
+  return {total,comDados};
+}
+function mentor(){
+  const hoje=new Date();const hojeTxt=String(hoje.getDate()).padStart(2,'0')+'/'+String(hoje.getMonth()+1).padStart(2,'0');
+  const missao=PLANO.find(d=>d[0]===hojeTxt);
+  const dias=Math.ceil((new Date('2027-01-24T08:00:00-03:00')-Date.now())/86400000);
+  const proj=projecaoPontos();
+  const stats=estado.stats||{};
+  const linhas=Object.entries(DISCIPLINAS).map(([k,d])=>{const st=stats[k]||{a:0,t:0};return{k,d,st,pct:st.t?Math.round(st.a/st.t*100):0}}).filter(l=>l.st.t>=3).sort((a,b)=>a.pct-b.pct);
+  const fraca=linhas[0];
+  app.innerHTML=`<h2>🎓 Mentor — método de quem passou</h2>
+  <div class="card prova"><h3>🎯 Missão de hoje (${hojeTxt}) — faltam ${dias} dias</h3>
+  ${missao?`<p><b>${missao[1]}</b><br>${missao[2]}</p>`:'<p>Revisão leve e descanso.</p>'}
+  <button class="btn" onclick="ir('plano')">Ver plano completo</button></div>
+
+  <div class="card" style="margin-top:10px"><h3>🧮 A conta da aprovação</h3>
+  <p>Prova de 100 pontos: <b>Inglês 37,5 + Pedagógicos 37,5</b> (2,50/questão) e Tecnologia 12,5 + Legislação 12,5 (1,25/questão).</p>
+  <p><b>Corte: 70 pontos</b>, sem zerar disciplina. Meta segura de aprovado: <b>80+</b>.</p>
+  <p>Exemplo de nota segura: Inglês 12/15 + Pedagógicos 12/15 + Tecnologia 8/10 + Legislação 8/10 = <b>80 pontos</b>.</p>
+  ${proj.comDados===4?`<p>📈 Pela tua % atual nas 4 disciplinas, projeção: <b>${proj.total.toFixed(1).replace('.',',')} pontos</b> ${proj.total>=80?'— ritmo de aprovado 🏆':proj.total>=70?'— acima do corte, busca folga':'— abaixo do corte: foco na disciplina fraca'}.</p><div class="bar"><div style="width:${Math.min(100,proj.total)}%"></div></div>`
+  :'<p>📈 Responde 3+ questões de cada disciplina que eu calculo tua projeção de pontos.</p>'}
+  ${fraca?`<p>🔴 Teu ponto fraco agora: <b>${fraca.d.nome} (${fraca.pct}%)</b>. É aí que tu ganha ponto mais rápido.</p>
+  <button class="btn" onclick="iniciarQuiz('${fraca.k}')">Atacar ${fraca.d.nome}</button>`:''}</div>
+
+  <div class="card" style="margin-top:10px"><h3>📚 Como aprovado estuda (regras da casa)</h3>
+  <p>1) <b>Questão todo dia</b> — aula sem questão é ilusão de estudo.<br>
+  2) <b>Errou, anotou o porquê</b> — revisa os erros em 24h e de novo em 7 dias.<br>
+  3) <b>Inglês + Pedagógicos primeiro</b> — valem o dobro.<br>
+  4) <b>Simulado com cronômetro</b> toda semana, gabarito revisado questão por questão.<br>
+  5) <b>Lei seca</b> em Legislação: LDB, ECA, LBI — artigo que cai, não resumo bonito.<br>
+  6) <b>Nada de zerar</b>: mesmo a disciplina chata precisa de acerto.</p></div>
+
+  <div class="card" style="margin-top:10px"><h3>⏱️ Estratégia no dia da prova (4h)</h3>
+  <p>1ª passada: questões fáceis de todas as disciplinas, sem travar.<br>
+  2ª passada: Inglês e Pedagógicos (valem 2,50) com calma.<br>
+  Texto longo em inglês: lê as perguntas antes, procura a resposta no texto (scanning).<br>
+  Últimos 30 min: só conferir gabarito e preencher cartão com calma.<br>
+  Nunca deixa questão em branco — chute entre 2 alternativas vale ponto.</p></div>
+
+  <div class="card" style="margin-top:10px"><h3>✅ Checklist fora do estudo</h3>
+  <p>☐ Inscrição feita e boleto pago (até 08/01, 14h)<br>
+  ☐ Títulos enviados, se tiver (até 15/01, vale até 5 pontos)<br>
+  ☐ Cartão com local de prova conferido (até 15/01)<br>
+  ☐ Documento com foto separado na véspera<br>
+  ☐ Chegar antes das 7h45 — portão fechou, acabou</p></div>`;
 }
 
 function desempenho(){
