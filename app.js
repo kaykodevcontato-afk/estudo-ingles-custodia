@@ -112,7 +112,7 @@ function continuarSessao(){
   sessao=estado.sessaoSalva;if(sessao.respostas[sessao.i]!==undefined)sessao.i++;salvarSessao();mostrarQuestao();
 }
 function exportarBackup(){
-  const dados={app:'EnglishPro',versao:'1.6.1',exportadoEm:new Date().toISOString(),estado:estado};
+  const dados={app:'EnglishPro',versao:'1.6.2',exportadoEm:new Date().toISOString(),estado:estado};
   const blob=new Blob([JSON.stringify(dados,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='englishpro-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
@@ -376,28 +376,28 @@ function marcarPlano(i){
 function listaConquistas(){
   const c=estado.contadores||{vfAcertos:0,flashVistos:[]};
   const stats=estado.stats||{};
-  const pct=k=>{const st=stats[k];return st&&st.t>=20?st.a/st.t*100:0};
+  const pct=k=>{const st=stats[k];return st&&st.t>=15?st.a/st.t*100:0};
   const melhorSim=Math.max(0,...estado.simulados.map(s=>s.pontos||0));
   return [
   ['🌱','Primeiro passo','Responder a primeira questão',estado.respondidas,1],
   ['🎯','Aquecendo','10 acertos no total',estado.acertos,10],
   ['🔥','Em chamas','50 acertos no total',estado.acertos,50],
   ['🏆','Centenário','100 acertos no total',estado.acertos,100],
-  ['👑','Lenda dos 200','200 acertos no total',estado.acertos,200],
+  ['👑','Lenda da semana','150 acertos no total',estado.acertos,150],
   ['📚','Leitor','10 aulas lidas',estado.lidas.length,10],
-  ['📖','Estudioso','30 aulas lidas',estado.lidas.length,30],
-  ['🎓','Edital dominado','Todas as 60 aulas lidas',estado.lidas.length,60],
+  ['📖','Estudioso','25 aulas lidas',estado.lidas.length,25],
+  ['🎓','Edital dominado','40 aulas lidas',estado.lidas.length,40],
   ['⏱️','Primeira prova','Terminar um simulado de 50',estado.simulados.length,1],
   ['✅','Acima do corte','70+ pontos num simulado',melhorSim,70],
   ['🏅','Nota de aprovado','80+ pontos num simulado',melhorSim,80],
-  ['💎','Quase gabarito','90+ pontos num simulado',melhorSim,90],
+  ['💎','Quase gabarito','85+ pontos num simulado',melhorSim,85],
   ['🗓️','Semana perfeita','7 dias do plano feitos',(estado.planoFeito||[]).length,7],
   ['✔️','Olho de banca','20 acertos no treino V/F',c.vfAcertos||0,20],
   ['🃏','Memória afiada','25 flashcards vistos',(c.flashVistos||[]).length,25],
-  ['🇬🇧','English Master','Inglês com 80%+ (20+ questões)',Math.round(pct('ing')),80],
-  ['🧑‍🏫','Mestre pedagógico','Pedagógicos com 80%+ (20+ questões)',Math.round(pct('ped')),80],
-  ['⚖️','Guardião da lei','Legislação com 80%+ (20+ questões)',Math.round(pct('leg')),80],
-  ['💻','Tech teacher','Tecnologia com 80%+ (20+ questões)',Math.round(pct('tec')),80],
+  ['🇬🇧','English Master','Inglês com 75%+ (15+ questões)',Math.round(pct('ing')),75],
+  ['🧑‍🏫','Mestre pedagógico','Pedagógicos com 75%+ (15+ questões)',Math.round(pct('ped')),75],
+  ['⚖️','Guardião da lei','Legislação com 75%+ (15+ questões)',Math.round(pct('leg')),75],
+  ['💻','Tech teacher','Tecnologia com 75%+ (15+ questões)',Math.round(pct('tec')),75],
   ['🥇','Completo','Todas as disciplinas com 70%+',Object.keys(DISCIPLINAS).filter(k=>pct(k)>=70).length,4],
   ];
 }
