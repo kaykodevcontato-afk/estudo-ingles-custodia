@@ -3,7 +3,7 @@ const app=$('#app');
 const TODAS_QUESTOES=QUESTOES.concat(typeof QUESTOES_DIFICEIS!=='undefined'?QUESTOES_DIFICEIS:[]);
 let estado;
 try{estado=JSON.parse(localStorage.getItem('englishpro')||'{}')}catch(e){estado={}}
-estado=Object.assign({lidas:[],acertos:0,respondidas:0,erros:[],simulados:[],sessaoSalva:null,ultimaView:'inicio'},estado);
+estado=Object.assign({lidas:[],acertos:0,respondidas:0,erros:[],simulados:[],sessaoSalva:null,ultimaView:'inicio',stats:{},planoFeito:[]},estado);
 function salvarSessao(){estado.sessaoSalva=sessao?{tipo:sessao.tipo,questoes:sessao.questoes,i:sessao.i,acertos:sessao.acertos,respostas:sessao.respostas,inicio:sessao.inicio}:null;salvar();}
 function salvar(){localStorage.setItem('englishpro',JSON.stringify(estado));progresso();}
 function progresso(){
@@ -16,13 +16,18 @@ function progresso(){
 function embaralhar(a){return [...a].sort(()=>Math.random()-.5)}
 function ir(view){
   document.querySelectorAll('#menu button').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
-  ({inicio,ranking,aulas,vf,flash,quiz,simulado,erros}[view]||inicio)();
+  ({inicio,ranking,aulas,vf,flash,quiz,simulado,erros,desempenho,plano}[view]||inicio)();
   window.scrollTo(0,0);
 }
 document.querySelectorAll('#menu button').forEach(b=>b.onclick=()=>ir(b.dataset.view));
 
 function inicio(){
+  const diasProva=Math.ceil((new Date('2027-01-24T08:00:00-03:00')-Date.now())/86400000);
   app.innerHTML=`<h2>🎯 Rumo à aprovação</h2>
+  <div class="card prova"><h3>📅 Prova: domingo, 24/01/2027 — faltam ${diasProva} dias</h3>
+  <p>Professores de manhã: portões 7h–7h45, início 8h, 50 questões em 4h. Inscrições até <b>08/01 às 14h</b>; cartão com local de prova até 15/01. Confirma sempre no site da IGEDUC.</p>
+  <button class="btn" onclick="ir('plano')">🗓️ Ver plano até a prova</button>
+  <button class="btn alt" onclick="ir('desempenho')">📊 Meu desempenho</button></div>`+`
   <p>Prova: <b>50 questões</b> — Tecnologia (10) • Legislação (10) • Inglês (15) • Pedagógicos (15).</p>
   <div class="grid">${Object.entries(DISCIPLINAS).map(([k,d])=>`
     <div class="card"><h3>${d.icone} ${d.nome}</h3>
@@ -105,7 +110,7 @@ function continuarSessao(){
   sessao=estado.sessaoSalva;mostrarQuestao();
 }
 function exportarBackup(){
-  const dados={app:'EnglishPro',versao:'1.3.0',exportadoEm:new Date().toISOString(),estado:estado};
+  const dados={app:'EnglishPro',versao:'1.4.0',exportadoEm:new Date().toISOString(),estado:estado};
   const blob=new Blob([JSON.stringify(dados,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='englishpro-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
@@ -146,6 +151,7 @@ function responder(j,btn){
   const certa=j===q[4];
   if(certa)sessao.acertos++;
   estado.respondidas++;if(certa)estado.acertos++;
+  estado.stats=estado.stats||{};estado.stats[q[0]]=estado.stats[q[0]]||{a:0,t:0};estado.stats[q[0]].t++;if(certa)estado.stats[q[0]].a++;
   const chave=q[2];
   if(!certa&&!estado.erros.includes(chave))estado.erros.push(chave);
   if(certa)estado.erros=estado.erros.filter(e=>e!==chave);
@@ -176,7 +182,16 @@ function finalizar(){
   <p>Tempo: <b>${tempoTxt}</b></p>
   <div class="card"><table><tr><th>Disciplina</th><th>Acertos</th></tr>
   ${Object.entries(porDisc).map(([k,v])=>`<tr><td>${DISCIPLINAS[k].icone} ${DISCIPLINAS[k].nome}</td><td><b>${v.a}/${v.t}</b></td></tr>`).join('')}
-  </table></div>
+  </table>
+  ${Object.entries(porDisc).map(([k,v])=>`<p>${DISCIPLINAS[k].icone} ${DISCIPLINAS[k].nome} — <b>${v.a}/${v.t} (${Math.round(v.a/v.t*100)}%)</b></p><div class="bar"><div style="width:${Math.round(v.a/v.t*100)}%"></div></div>`).join('')}
+  </div>
+  <h3>📋 Gabarito — o que tu marcou × resposta certa</h3>
+  <p>✅ ${sessao.acertos} acertos • ❌ ${total-sessao.acertos} erros</p>
+  ${sessao.questoes.map((q,i)=>{const m=sessao.respostas[i];const ok=m===q[4];return `<div class="card gab ${ok?'ok':'no'}"><p><b>${i+1}. ${ok?'✅ Acertou':'❌ Errou'}</b> <span class="tag">${DISCIPLINAS[q[0]].nome}</span> <span class="tag">${q[1]}</span></p>
+  <p><b>${q[2]}</b></p>
+  <p>Tu marcou: <b>${m===undefined?'—': 'ABCDE'[m]+') '+q[3][m]}</b></p>
+  <p>Gabarito: <b>${'ABCDE'[q[4]]}) ${q[3][q[4]]}</b></p>
+  <p class="dica">${q[5]}</p></div>`}).join('')}
   <button class="btn" onclick="ir('erros')">🔁 Revisar erros</button>
   <button class="btn alt" onclick="ir('inicio')">Voltar ao início</button>`;
 }
@@ -233,6 +248,77 @@ function responderVF(resp,btn){
   document.getElementById('coment').innerHTML=`<div class="coment">${certa?'✅ <b>Correto!</b>':'❌ <b>Errado.</b> É <b>'+(it[2]?'Verdadeiro':'Falso')+'</b>'}<br>${it[3]}</div>
   <button class="btn" onclick="vfSessao.i++;mostrarVF()">${vfSessao.i+1>=vfSessao.itens.length?'Ver resultado':'Próximo →'}</button>`;
 }
+
+function desempenho(){
+  const stats=estado.stats||{};
+  const linhas=Object.entries(DISCIPLINAS).map(([k,d])=>{
+    const st=stats[k]||{a:0,t:0};const pct=st.t?Math.round(st.a/st.t*100):0;
+    const aulasLidas=AULAS.filter((a,i)=>a[0]===k&&estado.lidas.includes(i)).length;
+    const aulasTotal=AULAS.filter(a=>a[0]===k).length;
+    return {k,d,st,pct,aulasLidas,aulasTotal};
+  });
+  const comDados=linhas.filter(l=>l.st.t>=3).sort((a,b)=>a.pct-b.pct);
+  const fraca=comDados[0];
+  app.innerHTML=`<h2>📊 Desempenho por disciplina</h2>
+  ${fraca?`<div class="card prova"><h3>🎯 Estuda mais: ${fraca.d.icone} ${fraca.d.nome}</h3>
+  <p>É tua disciplina mais fraca até agora: <b>${fraca.pct}%</b> (${fraca.st.a}/${fraca.st.t}). Prioriza ela no plano.</p>
+  <button class="btn" onclick="aulas('${fraca.k}')">Estudar aulas</button>
+  <button class="btn alt" onclick="iniciarQuiz('${fraca.k}')">Treinar questões</button></div>`
+  :`<div class="card"><p>Responde pelo menos 3 questões de cada disciplina (quiz ou simulado) que eu mostro onde tu precisa estudar mais.</p></div>`}
+  ${linhas.map(l=>`<div class="card" style="margin-top:10px"><h3>${l.d.icone} ${l.d.nome}</h3>
+  <p>Acertos: <b>${l.st.a}/${l.st.t} (${l.pct}%)</b> • Aulas lidas: <b>${l.aulasLidas}/${l.aulasTotal}</b> • Na prova: ${l.d.questoes} questões</p>
+  <div class="bar"><div style="width:${l.pct}%"></div></div>
+  <p>${l.st.t===0?'Sem questões respondidas ainda.':l.pct>=80?'🟢 Forte — mantém revisão.':l.pct>=60?'🟡 Médio — reforça os erros.':'🔴 Fraco — prioridade de estudo.'}</p>
+  <button class="btn alt" onclick="iniciarQuiz('${l.k}')">Treinar</button></div>`).join('')}
+  <div class="card" style="margin-top:10px"><h3>⏱️ Histórico de simulados</h3>
+  ${estado.simulados.length?estado.simulados.slice(-10).map(s=>`<p>${s.data} — <b>${s.acertos}/50 (${Math.round(s.acertos/50*100)}%)</b> em ${s.tempo}</p><div class="bar"><div style="width:${Math.round(s.acertos/50*100)}%"></div></div>`).join(''):'<p>Nenhum simulado feito ainda.</p>'}
+  </div>`;
+}
+const PLANO=[
+['31/12','Inglês: interpretação + gramática aplicada','10 aulas/questões de inglês; marca o que errar'],
+['01/01','Pedagógicos: BNCC, Piaget e Vygotsky','Quiz de pedagógicos + revisar erros'],
+['02/01','Tecnologia: AVA, híbrido, gamificação','Quiz de tecnologia'],
+['03/01','Legislação: LDB e ECA (lei seca)','Ler artigos principais + quiz de legislação'],
+['04/01','Inglês: artigos, preposições, conectivos','Treino V/F completo'],
+['05/01','Pedagógicos: avaliação formativa e PPP','Quiz + flashcards'],
+['06/01','Simulado normal 50 (cronômetro)','Anotar disciplinas mais fracas no Desempenho'],
+['07/01','Revisão dos erros do simulado','Refazer questões erradas'],
+['08/01','⚠️ Último dia de inscrição (14h) + Inglês','Confirmar inscrição/pagamento; quiz de inglês'],
+['09/01','Legislação: LBI, 11.645, Fundeb, piso','Quiz de legislação'],
+['10/01','Tecnologia: inclusão, segurança, letramento','Quiz de tecnologia'],
+['11/01','Inglês: present perfect, passiva, modais','Questões difíceis de inglês'],
+['12/01','Pedagógicos: tendências e inclusão','Quiz de pedagógicos'],
+['13/01','Simulado difícil IGEDUC 50','Gabarito completo: revisar cada erro'],
+['14/01','Revisão dos erros + flashcards','Só o que errou'],
+['15/01','⚠️ Cartão de prova / títulos + revisão leve','Conferir local de prova; flashcards'],
+['16/01','Inglês: textos longos e vocabulário','Interpretação cronometrada'],
+['17/01','Legislação + Tecnologia (revisão mista)','Quiz das duas'],
+['18/01','Simulado difícil IGEDUC 50','Meta: subir em relação ao anterior'],
+['19/01','Revisão dos erros do simulado','Refazer erradas'],
+['20/01','Disciplina mais fraca (ver Desempenho)','Aulas + quiz só dela'],
+['21/01','Revisão geral: ranking do que mais cai','Flashcards + V/F'],
+['22/01','Simulado final 50, horário da prova (8h)','Simular o dia: sem pausa longa'],
+['23/01','Véspera: revisão leve e descanso','Separar documento/cartão; dormir cedo'],
+['24/01','🎓 DIA DA PROVA — portões 7h–7h45, início 8h','Chegar cedo, com documento e cartão']];
+function plano(){
+  const hoje=new Date();const dias=Math.ceil((new Date('2027-01-24T08:00:00-03:00')-Date.now())/86400000);
+  const hojeTxt=String(hoje.getDate()).padStart(2,'0')+'/'+String(hoje.getMonth()+1).padStart(2,'0');
+  estado.planoFeito=estado.planoFeito||[];
+  app.innerHTML=`<h2>🗓️ Plano de estudo até a prova</h2>
+  <div class="card prova"><h3>Prova: domingo, 24/01/2027 — faltam ${dias} dias</h3>
+  <p>Professores de manhã (portões 7h–7h45, início 8h, 50 questões/4h, polos Custódia e Arcoverde). Inscrições até <b>08/01 às 14h</b>, cartão com local até 15/01. Datas do edital atualizado em 18/12/2026 — confirma na IGEDUC, pode retificar.</p>
+  <p>Meta diária: <b>1 bloco de estudo + questões + revisar erros</b>. Marca cada dia feito ✔️</p></div>
+  ${PLANO.map((d,i)=>`<div class="card ${d[0]===hojeTxt?'hoje':''}" style="margin-top:10px">
+  <p><b>${d[0]}${d[0]===hojeTxt?' — HOJE':''}</b> ${estado.planoFeito.includes(i)?'✅':''}</p>
+  <h3>${d[1]}</h3><p>${d[2]}</p>
+  <button class="btn ${estado.planoFeito.includes(i)?'alt':''}" onclick="marcarPlano(${i})">${estado.planoFeito.includes(i)?'Feito ✓ (desmarcar)':'Marcar como feito'}</button></div>`).join('')}`;
+}
+function marcarPlano(i){
+  estado.planoFeito=estado.planoFeito||[];
+  estado.planoFeito=estado.planoFeito.includes(i)?estado.planoFeito.filter(x=>x!==i):[...estado.planoFeito,i];
+  salvar();plano();
+}
+
 progresso();inicio();
 
 document.getElementById('zerar').onclick=()=>{if(confirm('Zerar tudo e refazer as questões do começo?')){localStorage.removeItem('englishpro');location.reload()}};

@@ -48,3 +48,6 @@ summary{padding:6px 0;line-height:1.45}
  nav{padding:8px}nav button{padding:10px 12px}
  .timer{font-size:24px}
 }
+.card.prova{border-color:#8a5a00;background:linear-gradient(160deg,rgba(58,38,7,.95),rgba(24,17,4,.95))}
+.card.gab{margin-top:10px}.card.gab.ok{border-color:#19c37d}.card.gab.no{border-color:#ff5470}
+.card.hoje{border-color:#00d4ff;box-shadow:0 0 0 2px rgba(0,212,255,.35)}
