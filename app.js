@@ -112,7 +112,7 @@ function continuarSessao(){
   sessao=estado.sessaoSalva;if(sessao.respostas[sessao.i]!==undefined)sessao.i++;salvarSessao();mostrarQuestao();
 }
 function exportarBackup(){
-  const dados={app:'EnglishPro',versao:'1.6.0',exportadoEm:new Date().toISOString(),estado:estado};
+  const dados={app:'EnglishPro',versao:'1.6.1',exportadoEm:new Date().toISOString(),estado:estado};
   const blob=new Blob([JSON.stringify(dados,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='englishpro-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
@@ -392,7 +392,6 @@ function listaConquistas(){
   ['🏅','Nota de aprovado','80+ pontos num simulado',melhorSim,80],
   ['💎','Quase gabarito','90+ pontos num simulado',melhorSim,90],
   ['🗓️','Semana perfeita','7 dias do plano feitos',(estado.planoFeito||[]).length,7],
-  ['📅','Reta final','15 dias do plano feitos',(estado.planoFeito||[]).length,15],
   ['✔️','Olho de banca','20 acertos no treino V/F',c.vfAcertos||0,20],
   ['🃏','Memória afiada','25 flashcards vistos',(c.flashVistos||[]).length,25],
   ['🇬🇧','English Master','Inglês com 80%+ (20+ questões)',Math.round(pct('ing')),80],
