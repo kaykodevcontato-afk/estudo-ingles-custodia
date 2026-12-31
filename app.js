@@ -42,7 +42,7 @@ function inicio(){
   <button class="btn alt" onclick="iniciarSimulado(true)">🔥 Simulado difícil IGEDUC</button></div>
   <div class="card" style="margin-top:12px"><h3>💾 Continuar e backup</h3>
   <p>Total no site: <b>${TODAS_QUESTOES.length} questões</b> (${QUESTOES.length} normais + ${QUESTOES_DIFICEIS.length} difíceis) + <b>${VF.length} itens V/F</b> = <b>${TODAS_QUESTOES.length+VF.length} itens</b>, ${AULAS.length} aulas e ${FLASHCARDS.length} flashcards.</p>
-  ${estado.sessaoSalva?`<button class="btn" onclick="continuarSessao()">▶️ Continuar de onde parei (questão ${estado.sessaoSalva.i+1}/${estado.sessaoSalva.questoes.length})</button>`:''}
+  ${estado.sessaoSalva?`<button class="btn" onclick="continuarSessao()">▶️ Continuar de onde parei (${(estado.sessaoSalva.respostas||[]).filter(r=>r!==undefined).length}/${estado.sessaoSalva.questoes.length} respondidas)</button>`:''}
   <button class="btn alt" onclick="exportarBackup()">⬇️ Baixar backup do progresso</button>
   <label class="btn alt" style="display:inline-block">⬆️ Restaurar backup<input type="file" accept=".json,application/json" style="display:none" onchange="importarBackup(this)"></label>
   <p><small>O backup guarda aulas lidas, acertos, erros, simulados e a questão onde tu parou. Guarda o arquivo e restaura em qualquer celular.</small></p></div>`;
@@ -107,10 +107,10 @@ function iniciarSimulado(dificil){
 }
 function continuarSessao(){
   if(!estado.sessaoSalva)return inicio();
-  sessao=estado.sessaoSalva;mostrarQuestao();
+  sessao=estado.sessaoSalva;if(sessao.respostas[sessao.i]!==undefined)sessao.i++;salvarSessao();mostrarQuestao();
 }
 function exportarBackup(){
-  const dados={app:'EnglishPro',versao:'1.5.0',exportadoEm:new Date().toISOString(),estado:estado};
+  const dados={app:'EnglishPro',versao:'1.5.1',exportadoEm:new Date().toISOString(),estado:estado};
   const blob=new Blob([JSON.stringify(dados,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='englishpro-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
