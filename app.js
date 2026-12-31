@@ -1,0 +1,194 @@
+const $=s=>document.querySelector(s);
+const app=$('#app');
+let estado=JSON.parse(localStorage.getItem('englishpro')||'{"lidas":[],"acertos":0,"respondidas":0,"erros":[],"simulados":[]}');
+function salvar(){localStorage.setItem('englishpro',JSON.stringify(estado));progresso();}
+function progresso(){
+  const total=AULAS.length+QUESTOES.length;
+  const feito=estado.lidas.length+Math.min(estado.respondidas,QUESTOES.length);
+  const pct=Math.round(feito/total*100);
+  $('#progresso').style.width=pct+'%';
+  $('#progressoTxt').textContent=`Progresso: ${pct}% • Aulas lidas ${estado.lidas.length}/${AULAS.length} • Questões ${estado.respondidas} • Acerto ${estado.respondidas?Math.round(estado.acertos/estado.respondidas*100):0}%`;
+}
+function embaralhar(a){return [...a].sort(()=>Math.random()-.5)}
+function ir(view){
+  document.querySelectorAll('#menu button').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
+  ({inicio,ranking,aulas,vf,flash,quiz,simulado,erros}[view]||inicio)();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('#menu button').forEach(b=>b.onclick=()=>ir(b.dataset.view));
+
+function inicio(){
+  app.innerHTML=`<h2>🎯 Rumo à aprovação</h2>
+  <p>Prova: <b>50 questões</b> — Tecnologia (10) • Legislação (10) • Inglês (15) • Pedagógicos (15).</p>
+  <div class="grid">${Object.entries(DISCIPLINAS).map(([k,d])=>`
+    <div class="card"><h3>${d.icone} ${d.nome}</h3>
+    <p><span class="tag">${d.questoes} questões na prova</span></p>
+    <p>${AULAS.filter(a=>a[0]===k).length} aulas resumidas • ${QUESTOES.filter(q=>q[0]===k).length} questões comentadas</p>
+    <button class="btn" onclick="aulas('${k}')">Estudar</button>
+    <button class="btn alt" onclick="iniciarQuiz('${k}')">Quiz</button></div>`).join('')}
+  </div>
+  <div class="card" style="margin-top:12px"><h3>📅 Plano sugerido</h3>
+  <p>1) Leia 5 aulas por dia marcando como lidas. 2) Faça o quiz da disciplina. 3) Revise os erros. 4) Um simulado completo por semana, com cronômetro.</p>
+  <button class="btn" onclick="ir('simulado')">Fazer simulado de 50</button></div>`;
+}
+function aulas(filtro='todas'){
+  const lista=AULAS.map((a,i)=>({a,i})).filter(({a})=>filtro==='todas'||a[0]===filtro);
+  app.innerHTML=`<h2>📚 Aulas resumidas</h2>
+  <select onchange="aulas(this.value)">
+    <option value="todas">Todas as disciplinas</option>
+    ${Object.entries(DISCIPLINAS).map(([k,d])=>`<option value="${k}" ${k===filtro?'selected':''}>${d.nome}</option>`).join('')}
+  </select>
+  ${lista.map(({a,i})=>`<details class="card"><summary>${DISCIPLINAS[a[0]].icone} ${a[1]} ${estado.lidas.includes(i)?'✅':''}</summary>
+    <p>${a[2]}</p><p class="pegadinha">⚠️ <b>Pegadinha da banca:</b> ${a[3]}</p>
+    <button class="btn" onclick="marcarLida(${i},'${filtro}')">${estado.lidas.includes(i)?'Lida ✓':'Marcar como lida'}</button>
+  </details>`).join('')}`;
+}
+function marcarLida(i,filtro){
+  if(!estado.lidas.includes(i))estado.lidas.push(i);
+  salvar();aulas(filtro);
+}
+let flashI=0,flashVerso=false;
+function flash(){
+  const [f,v]=FLASHCARDS[flashI%FLASHCARDS.length];
+  app.innerHTML=`<h2>🃏 Flashcards (${flashI%FLASHCARDS.length+1}/${FLASHCARDS.length})</h2>
+  <div class="card flash" onclick="flashVerso=!flashVerso;flash()"><div>${flashVerso?v:f}<small>toque para virar</small></div></div>
+  <button class="btn alt" onclick="flashI=Math.max(0,flashI-1);flashVerso=false;flash()">← Anterior</button>
+  <button class="btn" onclick="flashI++;flashVerso=false;flash()">Próximo →</button>
+  <button class="btn alt" onclick="flashI=Math.floor(Math.random()*FLASHCARDS.length);flashVerso=false;flash()">🔀 Aleatório</button>`;
+}
+// Quiz / simulado
+let sessao=null;
+function iniciarQuiz(disc){
+  sessao={tipo:'quiz',questoes:embaralhar(QUESTOES.filter(q=>q[0]===disc)),i:0,acertos:0,respostas:[],inicio:Date.now()};
+  mostrarQuestao();
+}
+function quiz(){
+  app.innerHTML=`<h2>✍️ Quiz por disciplina</h2><div class="grid">
+  ${Object.entries(DISCIPLINAS).map(([k,d])=>`<div class="card"><h3>${d.icone} ${d.nome}</h3>
+  <p>${QUESTOES.filter(q=>q[0]===k).length} questões comentadas, correção na hora.</p>
+  <button class="btn" onclick="iniciarQuiz('${k}')">Começar</button></div>`).join('')}</div>`;
+}
+function simulado(){
+  app.innerHTML=`<h2>⏱️ Simulado completo — 50 questões</h2>
+  <div class="card"><p>Distribuição igual à prova: Tecnologia 10 • Legislação 10 • Inglês 15 • Pedagógicos 15.</p>
+  <p>Cronômetro ligado. Correção comentada só no final, como na prova.</p>
+  <button class="btn" onclick="iniciarSimulado()">Começar simulado</button></div>
+  ${estado.simulados.length?`<div class="card" style="margin-top:12px"><h3>Histórico</h3>${estado.simulados.slice(-5).reverse().map(s=>`<p>${s.data} — <b>${s.acertos}/50</b> (${Math.round(s.acertos/50*100)}%) em ${s.tempo}</p>`).join('')}</div>`:''}`;
+}
+function iniciarSimulado(){
+  const qs=[];
+  for(const [k,d] of Object.entries(DISCIPLINAS))qs.push(...embaralhar(QUESTOES.filter(q=>q[0]===k)).slice(0,d.questoes));
+  sessao={tipo:'simulado',questoes:qs,i:0,acertos:0,respostas:[],inicio:Date.now()};
+  mostrarQuestao();
+}
+function tempo(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+let timerInt=null;
+function mostrarQuestao(){
+  clearInterval(timerInt);
+  const q=sessao.questoes[sessao.i];
+  if(!q)return finalizar();
+  app.innerHTML=`<p><span class="tag">${DISCIPLINAS[q[0]].icone} ${DISCIPLINAS[q[0]].nome}</span>
+  <span class="tag">${q[1]}</span> <b>Questão ${sessao.i+1}/${sessao.questoes.length}</b>
+  ${sessao.tipo==='simulado'?`<span class="timer" id="timer">00:00</span>`:''}</p>
+  <div class="card"><h3>${q[2]}</h3>
+  ${q[3].map((op,j)=>`<button class="opt" onclick="responder(${j},this)">${'ABCDE'[j]}) ${op}</button>`).join('')}
+  <div id="coment"></div></div>`;
+  if(sessao.tipo==='simulado'){
+    const t0=sessao.inicio;
+    timerInt=setInterval(()=>{const el=$('#timer');if(el)el.textContent=tempo(Date.now()-t0)},500);
+  }
+}
+function responder(j,btn){
+  const q=sessao.questoes[sessao.i];
+  if(sessao.respostas[sessao.i]!==undefined)return;
+  sessao.respostas[sessao.i]=j;
+  const certa=j===q[4];
+  if(certa)sessao.acertos++;
+  estado.respondidas++;if(certa)estado.acertos++;
+  const chave=q[2];
+  if(!certa&&!estado.erros.includes(chave))estado.erros.push(chave);
+  if(certa)estado.erros=estado.erros.filter(e=>e!==chave);
+  salvar();
+  document.querySelectorAll('.opt').forEach((b,k)=>{
+    b.disabled=true;
+    if(k===q[4])b.classList.add('certa');
+    if(k===j&&!certa)b.classList.add('errada');
+  });
+  $('#coment').innerHTML=`<div class="coment">${certa?'✅ <b>Correta!</b>':'❌ <b>Errada.</b> Resposta certa: <b>'+'ABCDE'[q[4]]+'</b>'}<br>${q[5]}</div>
+  <button class="btn" onclick="sessao.i++;mostrarQuestao()">${sessao.i+1>=sessao.questoes.length?'Ver resultado':'Próxima →'}</button>`;
+}
+function finalizar(){
+  clearInterval(timerInt);
+  const total=sessao.questoes.length;
+  const porDisc={};
+  sessao.questoes.forEach((q,i)=>{
+    porDisc[q[0]]=porDisc[q[0]]||{a:0,t:0};porDisc[q[0]].t++;
+    if(sessao.respostas[i]===q[4])porDisc[q[0]].a++;
+  });
+  const tempoTxt=tempo(Date.now()-sessao.inicio);
+  if(sessao.tipo==='simulado'){
+    estado.simulados.push({data:new Date().toLocaleDateString('pt-BR'),acertos:sessao.acertos,tempo:tempoTxt});
+    salvar();
+  }
+  app.innerHTML=`<h2>🏁 Resultado: ${sessao.acertos}/${total} (${Math.round(sessao.acertos/total*100)}%)</h2>
+  <p>Tempo: <b>${tempoTxt}</b></p>
+  <div class="card"><table><tr><th>Disciplina</th><th>Acertos</th></tr>
+  ${Object.entries(porDisc).map(([k,v])=>`<tr><td>${DISCIPLINAS[k].icone} ${DISCIPLINAS[k].nome}</td><td><b>${v.a}/${v.t}</b></td></tr>`).join('')}
+  </table></div>
+  <button class="btn" onclick="ir('erros')">🔁 Revisar erros</button>
+  <button class="btn alt" onclick="ir('inicio')">Voltar ao início</button>`;
+}
+function erros(){
+  const lista=QUESTOES.filter(q=>estado.erros.includes(q[2]));
+  app.innerHTML=`<h2>🔁 Revisão de erros (${lista.length})</h2>`+(lista.length?
+    lista.map(q=>`<details class="card"><summary>${DISCIPLINAS[q[0]].icone} ${q[2]}</summary>
+    <p>Resposta certa: <b>${'ABCDE'[q[4]]}) ${q[3][q[4]]}</b></p><p class="dica">${q[5]}</p></details>`).join('')+
+    `<button class="btn" onclick="revisarErros()">Refazer questões erradas</button>`
+    :`<div class="card"><p>Nenhum erro registrado. Faça um quiz ou simulado! 🎉</p></div>`);
+}
+function revisarErros(){
+  sessao={tipo:'quiz',questoes:embaralhar(QUESTOES.filter(q=>estado.erros.includes(q[2]))),i:0,acertos:0,respostas:[],inicio:Date.now()};
+  mostrarQuestao();
+}
+
+function ranking(){
+  app.innerHTML=`<h2>🔥 O que mais cai na IGEDUC</h2>
+  <p>Ranking feito das provas anteriores de Professor de Inglês da banca: Surubim-PE 2023, Pombos-PE 2023, São José do Seridó-RN 2025 e Teotônio Vilela-AL 2026. % = incidência aproximada nesses concursos.</p>
+  ${RANKING.map((r,i)=>`<div class="card"><h3>${i+1}º ${r[0]}</h3>
+  <div class="bar"><div style="width:${r[1]}%"></div></div>
+  <p><span class="tag">${r[1]}% de incidência</span> <span class="tag">${r[2]}</span></p>
+  <p>${r[4]}</p>
+  <button class="btn" onclick="aulas('${r[3]}')">Estudar ${DISCIPLINAS[r[3]].nome}</button>
+  <button class="btn alt" onclick="iniciarQuiz('${r[3]}')">Treinar questões</button></div>`).join('')}
+  <div class="card"><h3>✔️ Formato antigo da banca</h3><p>Em 2023 a IGEDUC usou itens Verdadeiro/Falso julgando frase. Treine esse formato:</p>
+  <button class="btn" onclick="ir('vf')">Treino V/F (${VF.length} itens)</button></div>`;
+}
+let vfSessao=null;
+function vf(){
+  app.innerHTML=`<h2>✔️ Treino V/F — estilo IGEDUC 2023</h2>
+  <div class="card"><p>${VF.length} itens originais no formato das provas de Surubim e Pombos 2023: julgue a afirmação como Verdadeira ou Falsa. Correção comentada na hora.</p>
+  <button class="btn" onclick="iniciarVF()">Começar treino V/F</button></div>`;
+}
+function iniciarVF(){vfSessao={itens:embaralhar(VF),i:0,acertos:0};mostrarVF();}
+function mostrarVF(){
+  const it=vfSessao.itens[vfSessao.i];
+  if(!it){app.innerHTML=`<h2>🏁 V/F: ${vfSessao.acertos}/${vfSessao.itens.length} (${Math.round(vfSessao.acertos/vfSessao.itens.length*100)}%)</h2>
+  <button class="btn" onclick="iniciarVF()">Refazer</button> <button class="btn alt" onclick="ir('ranking')">Ver o que mais cai</button>`;return;}
+  app.innerHTML=`<p><span class="tag">${it[0]}</span> <b>Item ${vfSessao.i+1}/${vfSessao.itens.length}</b></p>
+  <div class="card"><h3>${it[1]}</h3>
+  <button class="opt" onclick="responderVF(true,this)">✔️ Verdadeiro</button>
+  <button class="opt" onclick="responderVF(false,this)">❌ Falso</button>
+  <div id="coment"></div></div>`;
+}
+function responderVF(resp,btn){
+  const it=vfSessao.itens[vfSessao.i];
+  if(btn.disabled)return;
+  const certa=resp===it[2];
+  if(certa)vfSessao.acertos++;
+  estado.respondidas++;if(certa)estado.acertos++;salvar();
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  btn.classList.add(certa?'certa':'errada');
+  document.getElementById('coment').innerHTML=`<div class="coment">${certa?'✅ <b>Correto!</b>':'❌ <b>Errado.</b> É <b>'+(it[2]?'Verdadeiro':'Falso')+'</b>'}<br>${it[3]}</div>
+  <button class="btn" onclick="vfSessao.i++;mostrarVF()">${vfSessao.i+1>=vfSessao.itens.length?'Ver resultado':'Próximo →'}</button>`;
+}
+progresso();inicio();
