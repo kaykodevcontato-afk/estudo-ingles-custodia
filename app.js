@@ -112,7 +112,7 @@ function continuarSessao(){
   sessao=estado.sessaoSalva;if(sessao.respostas[sessao.i]!==undefined)sessao.i++;salvarSessao();mostrarQuestao();
 }
 function exportarBackup(){
-  const dados={app:'EnglishPro',versao:'1.6.2',exportadoEm:new Date().toISOString(),estado:estado};
+  const dados={app:'EnglishPro',versao:'1.6.3',exportadoEm:new Date().toISOString(),estado:estado};
   const blob=new Blob([JSON.stringify(dados,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='englishpro-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
@@ -407,7 +407,8 @@ function conquistas(){
   app.innerHTML=`<h2>🏅 Conquistas — álbum de selos</h2>
   <div class="card prova"><h3>${abertas}/${lista.length} selos conquistados</h3>
   <div class="bar"><div style="width:${Math.round(abertas/lista.length*100)}%"></div></div>
-  <p>Igual game: bateu a meta, o selo acende. Os cinzas mostram quanto falta.</p></div>
+  <p>Igual game: bateu a meta, o selo acende. Os cinzas mostram quanto falta.</p>
+  <p>🎯 <b>Meta: fechar o álbum em 1 semana perfeita.</b> Não fechou? Continua tentando — selo conquistado não se perde.</p></div>
   <div class="album">${lista.map(([icone,nome,desc,atual,meta])=>{
     const ok=atual>=meta;const p=Math.min(100,Math.round(atual/meta*100));
     return `<div class="selo ${ok?'aberto':'fechado'}">
