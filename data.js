@@ -317,3 +317,567 @@ QUESTOES.push(
 ["leg","LDB","A LDB é a Lei nº:",["8.069/1990","9.394/1996","13.146/2015","11.738/2008","14.113/2020"],1,"LDB 9.394/1996."],
 ["leg","Inclusão","A Lei Brasileira de Inclusão é a Lei nº:",["9.394/1996","8.069/1990","13.146/2015","11.645/2008","13.935/2019"],2,"LBI 13.146/2015."]
 );
+
+// Questões difíceis nível IGEDUC v1.3.0: [disciplina, tema, enunciado, alternativas, correta, comentário]
+const QUESTOES_DIFICEIS=[
+ [
+  "tec",
+  "AVA — caso prático",
+  "Uma professora posta PDFs no AVA, mas não abre fórum, não dá feedback e só lança a nota no fim do bimestre. Segundo o uso pedagógico do AVA, o problema central é:",
+  [
+   "O AVA ser usado como repositório, sem interação nem acompanhamento",
+   "O PDF ser um formato proibido na educação",
+   "A nota ser lançada no fim do bimestre",
+   "Os alunos acessarem pelo celular",
+   "Faltar um jogo na plataforma"
+  ],
+  0,
+  "AVA exige interação, atividades, acompanhamento e feedback. Só guardar arquivo é uso pobre, pegadinha clássica da banca."
+ ],
+ [
+  "tec",
+  "Aprendizagem híbrida",
+  "Analise: I) Sala invertida integra estudo prévio online e prática presencial. II) Rotação por estações pode incluir estação digital com objetivo definido. III) Híbrido é qualquer aula presencial seguida de lição no celular, sem relação entre elas. Está correto o que se afirma em:",
+  [
+   "I, apenas",
+   "I e II, apenas",
+   "II e III, apenas",
+   "I e III, apenas",
+   "I, II e III"
+  ],
+  1,
+  "III é falsa: híbrido exige integração intencional entre online e presencial."
+ ],
+ [
+  "tec",
+  "Competência digital BNCC",
+  "Na BNCC, a competência geral de cultura digital espera que o aluno, EXCETO:",
+  [
+   "Compreenda e use tecnologias de forma crítica e ética",
+   "Produza e compartilhe conteúdos com responsabilidade",
+   "Apenas opere aparelhos, sem refletir sobre o uso",
+   "Resolva problemas usando recursos digitais",
+   "Participe da cultura digital de modo consciente"
+  ],
+  2,
+  "Competência digital não é só 'saber mexer': inclui criticidade, ética, produção e segurança."
+ ],
+ [
+  "tec",
+  "Gamificação",
+  "Um professor cria ranking público permanente com os piores alunos expostos e pontos retirados por erro. A prática é inadequada porque gamificação bem aplicada deve:",
+  [
+   "Usar só videogames comerciais",
+   "Premiar apenas o primeiro colocado",
+   "Substituir toda avaliação",
+   "Priorizar desafios, feedback e motivação sem humilhar",
+   "Eliminar regras e objetivos"
+  ],
+  3,
+  "Elementos de jogo devem engajar com feedback e progressão; exposição humilhante contraria o objetivo pedagógico."
+ ],
+ [
+  "tec",
+  "Segurança digital",
+  "Ao pedir que alunos publiquem vídeos em rede social aberta com nome completo, escola e rotina, o professor viola principalmente:",
+  [
+   "A aprendizagem híbrida",
+   "A inclusão digital",
+   "O letramento digital",
+   "A gamificação",
+   "A segurança e a privacidade dos estudantes"
+  ],
+  4,
+  "Expor dados pessoais e rotina de menores é risco de segurança/privacidade. Prefira ambiente fechado e consentimento."
+ ],
+ [
+  "tec",
+  "Inclusão digital",
+  "Uma escola compra tablets, mas não tem internet estável, formação docente nem acessibilidade nos materiais. É correto afirmar que:",
+  [
+   "Equipamento sozinho não garante inclusão: faltam acesso, formação e acessibilidade",
+   "A inclusão digital está garantida pelos aparelhos",
+   "Basta proibir o celular dos alunos",
+   "Formação docente é dispensável",
+   "Acessibilidade só importa no ensino superior"
+  ],
+  0,
+  "Inclusão digital = acesso + competência + acessibilidade + uso pedagógico. Aparelho isolado não basta."
+ ],
+ [
+  "tec",
+  "Metodologias ativas",
+  "Numa aula de inglês, alunos gravam um podcast em duplas, recebem feedback dos colegas por critérios e regravam. O desenho corresponde a:",
+  [
+   "Transmissão tradicional com tecnologia decorativa",
+   "Metodologia ativa com produção, colaboração e feedback",
+   "Avaliação somativa apenas",
+   "EAD sem tutoria",
+   "Memorização mecânica"
+  ],
+  1,
+  "Aluno produz, colabora, recebe feedback e revisa: protagonismo com tecnologia como meio."
+ ],
+ [
+  "tec",
+  "Letramento digital",
+  "Ler um meme, identificar ironia, checar a fonte de uma notícia e produzir um texto multimodal são práticas de:",
+  [
+   "Alfabetização apenas",
+   "Digitação rápida",
+   "Letramento digital",
+   "Gamificação",
+   "Educação bancária"
+  ],
+  2,
+  "Letramento digital envolve ler, interpretar criticamente e produzir nas linguagens digitais."
+ ],
+ [
+  "tec",
+  "EAD",
+  "Sobre a EAD na educação básica, é correto afirmar que ela:",
+  [
+   "Dispensa qualquer acompanhamento docente",
+   "Não pode usar AVA",
+   "É idêntica a mandar lição por aplicativo de mensagem",
+   "Exige tutoria, interação e planejamento, com regras próprias na legislação",
+   "Elimina a necessidade de avaliação"
+  ],
+  3,
+  "EAD é modalidade planejada, com tutoria/interação e normas; não é improviso por mensagem."
+ ],
+ [
+  "tec",
+  "Recursos educacionais digitais",
+  "Um vídeo com legendas, audiodescrição, contraste adequado e linguagem clara atende melhor a:",
+  [
+   "Ensino tradicional",
+   "Exclusão de alunos com deficiência",
+   "Uso decorativo da tecnologia",
+   "Avaliação classificatória",
+   "Acessibilidade e desenho universal para aprendizagem"
+  ],
+  4,
+  "Legendas, audiodescrição e contraste ampliam acesso para todos."
+ ],
+ [
+  "leg",
+  "LDB — princípios",
+  "Segundo a LDB (Lei 9.394/1996), o ensino será ministrado com base em princípios como, EXCETO:",
+  [
+   "Seleção dos alunos por renda familiar",
+   "Liberdade de aprender e ensinar",
+   "Gestão democrática do ensino público",
+   "Valorização do profissional da educação escolar",
+   "Igualdade de condições para acesso e permanência"
+  ],
+  0,
+  "Art. 3º da LDB: igualdade, liberdade, pluralismo, gratuidade pública, valorização docente e gestão democrática. Seleção por renda fere a igualdade."
+ ],
+ [
+  "leg",
+  "LDB — deveres",
+  "Pela LDB, é incumbência dos estabelecimentos de ensino:",
+  [
+   "Definir sozinhos a política nacional de educação",
+   "Elaborar e executar sua proposta pedagógica",
+   "Cobrar mensalidade na rede pública",
+   "Dispensar o calendário escolar",
+   "Contratar sem concurso em qualquer caso"
+  ],
+  1,
+  "Art. 12 da LDB: a escola elabora/executa sua proposta pedagógica, administra pessoal/recursos e cumpre dias letivos."
+ ],
+ [
+  "leg",
+  "ECA — educação",
+  "Conforme o ECA (Lei 8.069/1990), a criança e o adolescente têm direito à educação visando, entre outros:",
+  [
+   "Apenas à memorização de conteúdos",
+   "Somente ao ingresso no mercado aos 12 anos",
+   "Ao pleno desenvolvimento, preparo para a cidadania e qualificação para o trabalho",
+   "À exclusão em caso de deficiência",
+   "Ao ensino sem acesso à escola pública"
+  ],
+  2,
+  "Art. 53 do ECA: pleno desenvolvimento, cidadania e qualificação para o trabalho; igualdade de acesso/permanência."
+ ],
+ [
+  "leg",
+  "LBI — inclusão",
+  "Pela Lei Brasileira de Inclusão (13.146/2015), a educação de pessoa com deficiência deve ocorrer:",
+  [
+   "Preferencialmente em escola especial separada",
+   "Apenas em casa",
+   "Sem adaptações, para tratar todos igual",
+   "Em sistema educacional inclusivo, com acessibilidade e apoios necessários",
+   "Sem profissional de apoio em nenhuma hipótese"
+  ],
+  3,
+  "LBI: sistema inclusivo em todos os níveis, com acessibilidade, adaptações razoáveis e apoios."
+ ],
+ [
+  "leg",
+  "Lei 11.645/2008",
+  "A Lei 11.645/2008 tornou obrigatório no currículo oficial:",
+  [
+   "O latim no ensino médio",
+   "O ensino religioso confessional",
+   "A língua espanhola em todas as séries",
+   "A robótica na educação infantil",
+   "O ensino de história e cultura afro-brasileira e indígena"
+  ],
+  4,
+  "11.645/2008: história e cultura afro-brasileira e indígena no currículo."
+ ],
+ [
+  "leg",
+  "Fundeb",
+  "Sobre o Fundeb (Lei 14.113/2020), é correto afirmar que ele:",
+  [
+   "É fundo de manutenção e desenvolvimento da educação básica e valorização dos profissionais",
+   "Financia apenas universidades privadas",
+   "Substitui o salário dos professores por bônus",
+   "Vale só para capitais",
+   "Não tem relação com remuneração docente"
+  ],
+  0,
+  "Fundeb financia a educação básica pública e a valorização dos profissionais da educação."
+ ],
+ [
+  "leg",
+  "Piso do magistério",
+  "A Lei 11.738/2008 trata:",
+  [
+   "Do Bolsa Família",
+   "Do piso salarial profissional nacional do magistério público da educação básica",
+   "Do transporte escolar rural",
+   "Da merenda escolar",
+   "Do ensino superior privado"
+  ],
+  1,
+  "11.738/2008 = piso nacional do magistério da educação básica pública."
+ ],
+ [
+  "leg",
+  "Lei 13.935/2019",
+  "A Lei 13.935/2019 dispõe sobre a prestação de serviços de quais profissionais nas redes públicas de educação básica?",
+  [
+   "Engenharia e Arquitetura",
+   "Medicina e Odontologia",
+   "Psicologia e Serviço Social",
+   "Direito e Contabilidade",
+   "Fisioterapia e Nutrição"
+  ],
+  2,
+  "13.935/2019: psicólogos e assistentes sociais nas redes públicas de educação básica."
+ ],
+ [
+  "leg",
+  "Ensino Médio — Lei 14.945/2024",
+  "A Lei 14.945/2024, que alterou a LDB quanto ao Ensino Médio, é conhecida por:",
+  [
+   "Extinguir o Ensino Médio",
+   "Acabar com a BNCC",
+   "Tornar o inglês proibido",
+   "Redefinir a organização do Ensino Médio, com formação geral básica e itinerários formativos",
+   "Reduzir a educação básica a 5 anos"
+  ],
+  3,
+  "14.945/2024 reorganizou o Ensino Médio: FGB ampliada e itinerários formativos."
+ ],
+ [
+  "leg",
+  "Gestão democrática",
+  "Analise: I) Conselho escolar e grêmio estudantil fortalecem a gestão democrática. II) PPP construído só pela direção, sem comunidade, expressa gestão democrática plena. III) Autonomia escolar é absoluta, acima da lei. Está correto apenas:",
+  [
+   "II e III",
+   "II",
+   "III",
+   "I e II",
+   "I"
+  ],
+  4,
+  "Gestão democrática pede participação; PPP é coletivo e autonomia se exerce nos termos da lei."
+ ],
+ [
+  "ing",
+  "Reading — inference",
+  "Read: 'Maria had studied all week, yet when the test began, her hands shook. She took a deep breath and started with the easiest question.' It can be inferred that Maria:",
+  [
+   "Was nervous despite being prepared",
+   "Had not studied at all",
+   "Found the test too easy",
+   "Decided not to take the test",
+   "Finished before everyone"
+  ],
+  0,
+  "'Yet' opõe preparo e nervosismo: mãos tremendo = anxious, mesmo preparada."
+ ],
+ [
+  "ing",
+  "Reading — main idea",
+  "Read: 'Libraries today lend more than books. They offer computers, courses, meeting rooms and help with job searches.' The main idea is that libraries:",
+  [
+   "Only lend books",
+   "Have expanded their services beyond books",
+   "Are closing in many cities",
+   "Charge for every service",
+   "Replaced schools"
+  ],
+  1,
+  "Ideia central: bibliotecas ampliaram serviços além dos livros."
+ ],
+ [
+  "ing",
+  "Present perfect × past simple",
+  "Choose the correct sentence (present perfect × past simple):",
+  [
+   "I have seen him yesterday.",
+   "I have saw him yesterday.",
+   "I saw him yesterday and I have not seen him since.",
+   "I did not saw him yesterday.",
+   "I seen him yesterday already."
+  ],
+  2,
+  "Yesterday pede past simple (saw); 'since' pede present perfect (have not seen)."
+ ],
+ [
+  "ing",
+  "Passive voice",
+  "'The students wrote the essays in class.' In the passive voice:",
+  [
+   "The essays are wrote in class.",
+   "The essays have wrote in class.",
+   "The essays was written in class.",
+   "The essays were written in class by the students.",
+   "The essays written in class yesterday by students are."
+  ],
+  3,
+  "Passiva no passado: were + particípio (written)."
+ ],
+ [
+  "ing",
+  "Connectives",
+  "'_____ it was raining heavily, the match continued.' The best connective is:",
+  [
+   "Because",
+   "Unless",
+   "So",
+   "Therefore",
+   "Although"
+  ],
+  4,
+  "Contraste: embora chovesse forte, o jogo continuou = although."
+ ],
+ [
+  "ing",
+  "Modal verbs",
+  "'You _____ smoke inside the school. It is forbidden.' The correct modal is:",
+  [
+   "mustn't",
+   "don't have to",
+   "might",
+   "should",
+   "can"
+  ],
+  0,
+  "Proibição = mustn't. Don't have to = não precisa (sem proibição). Pegadinha clássica."
+ ],
+ [
+  "ing",
+  "Comparatives",
+  "Choose the correct sentence (comparative):",
+  [
+   "This exercise is more easier than the last.",
+   "This exercise is easier than the last one.",
+   "This exercise is the most easy of all.",
+   "This exercise is easyer than the last.",
+   "This exercise is more easy that the last."
+  ],
+  1,
+  "Easy → easier than. Sem 'more' junto e com than."
+ ],
+ [
+  "ing",
+  "Articles / countable",
+  "Choose the correct sentence (uncountable noun):",
+  [
+   "She gave me an advice yesterday.",
+   "She gave me many advices yesterday.",
+   "She gave me some advice yesterday.",
+   "She gave me a advices yesterday.",
+   "She gave me advices yesterday."
+  ],
+  2,
+  "Advice é incontável: some advice, sem a/an nem plural."
+ ],
+ [
+  "ing",
+  "False cognates",
+  "In 'He actually lives in Arcoverde', 'actually' means:",
+  [
+   "Atualmente",
+   "Ativamente",
+   "Eventualmente",
+   "Na verdade / de fato",
+   "Geralmente"
+  ],
+  3,
+  "Actually = na verdade. Atualmente = currently."
+ ],
+ [
+  "ing",
+  "Question formation",
+  "Choose the correct question:",
+  [
+   "Where does she works?",
+   "Where does she working?",
+   "Where she does work?",
+   "Where do she work?",
+   "Where does she work?"
+  ],
+  4,
+  "Does + sujeito + verbo na forma base: does she work."
+ ],
+ [
+  "ped",
+  "Piaget × Vygotsky",
+  "Um professor propõe tarefa que o aluno ainda não faz sozinho, mas realiza com ajuda de um colega mais experiente. O conceito vygotskiano envolvido é:",
+  [
+   "Zona de desenvolvimento proximal",
+   "Assimilação",
+   "Estágio sensório-motor",
+   "Equilibração",
+   "Maturação biológica"
+  ],
+  0,
+  "ZDP: distância entre o que faz sozinho e com mediação de outro mais experiente."
+ ],
+ [
+  "ped",
+  "Piaget",
+  "Para Piaget, quando a criança modifica seus esquemas para compreender uma experiência nova, ocorre:",
+  [
+   "Imitação diferida apenas",
+   "Acomodação",
+   "Condicionamento operante",
+   "Reforço negativo",
+   "Zona proximal"
+  ],
+  1,
+  "Assimilação encaixa no esquema; acomodação modifica o esquema."
+ ],
+ [
+  "ped",
+  "BNCC — inglês",
+  "Na BNCC, o ensino de Língua Inglesa na educação básica tem como foco:",
+  [
+   "Apenas gramática normativa isolada",
+   "Formação de tradutores profissionais",
+   "Inglês como língua franca, para comunicação e interculturalidade",
+   "Somente leitura de clássicos britânicos",
+   "Memorização de listas de verbos"
+  ],
+  2,
+  "BNCC: inglês como língua franca, uso social, interculturalidade e multiletramentos."
+ ],
+ [
+  "ped",
+  "Avaliação formativa",
+  "Analise: I) Avaliação formativa ocorre durante o processo e orienta ajustes. II) Nota final sem feedback é o modelo formativo ideal. III) Autoavaliação pode integrar a avaliação formativa. Está correto:",
+  [
+   "I, apenas",
+   "II e III, apenas",
+   "II, apenas",
+   "I e III, apenas",
+   "I, II e III"
+  ],
+  3,
+  "Formativa é processual, com feedback e participação do aluno; nota sem retorno é somativa/classificatória."
+ ],
+ [
+  "ped",
+  "PPP",
+  "O Projeto Político-Pedagógico deve ser:",
+  [
+   "Documento da direção, guardado na secretaria",
+   "Sigiloso para a comunidade",
+   "Cópia do PPP de outra escola",
+   "Apenas o calendário de provas",
+   "Construção coletiva que expressa identidade, objetivos e ações da escola"
+  ],
+  4,
+  "PPP é coletivo, orienta a prática e expressa a identidade da escola."
+ ],
+ [
+  "ped",
+  "Tendências pedagógicas",
+  "Na pedagogia crítico-social dos conteúdos (Saviani), a escola deve:",
+  [
+   "Garantir acesso aos conhecimentos sistematizados, articulados à prática social",
+   "Ignorar os conteúdos clássicos",
+   "Centrar tudo no espontaneísmo do aluno",
+   "Substituir conteúdo por entretenimento",
+   "Manter neutralidade absoluta"
+  ],
+  0,
+  "Saviani: conteúdos clássicos como instrumento de compreensão/transformação social."
+ ],
+ [
+  "ped",
+  "Inclusão",
+  "Um aluno com deficiência visual recebe material ampliado, descrição das imagens e tempo adicional previsto. Isso exemplifica:",
+  [
+   "Privilégio indevido",
+   "Adaptação de acesso e equidade",
+   "Segregação",
+   "Avaliação facilitada sem critério",
+   "Exclusão velada"
+  ],
+  1,
+  "Equidade: apoios/adaptações para acesso ao mesmo currículo."
+ ],
+ [
+  "ped",
+  "Planejamento",
+  "Um objetivo bem formulado, EXCETO:",
+  [
+   "Descreve o que o aluno será capaz de fazer",
+   "Permite verificar a aprendizagem",
+   "Descreve apenas a atividade do professor, sem aprendizagem esperada",
+   "Usa verbos observáveis",
+   "Relaciona-se ao conteúdo e à avaliação"
+  ],
+  2,
+  "Objetivo foca na aprendizagem do aluno, não só no que o professor fará."
+ ],
+ [
+  "ped",
+  "Gestão de sala / mediação",
+  "Diante de conflito entre alunos, a mediação pedagógica mais adequada é:",
+  [
+   "Punir sem ouvir as partes",
+   "Expor os alunos diante da turma",
+   "Ignorar sempre",
+   "Ouvir, dialogar, combinar regras e reparar danos",
+   "Expulsar na primeira ocorrência"
+  ],
+  3,
+  "Mediação: escuta, diálogo, acordos e reparação — não só punição."
+ ],
+ [
+  "ped",
+  "Currículo e interdisciplinaridade",
+  "Um projeto em que inglês, geografia e artes produzem um guia turístico bilíngue da cidade exemplifica:",
+  [
+   "Fragmentação disciplinar",
+   "Ensino tradicional transmissivo",
+   "Currículo oculto apenas",
+   "Avaliação somativa",
+   "Interdisciplinaridade com produto significativo"
+  ],
+  4,
+  "Disciplinas integradas em torno de um problema/produto real = interdisciplinaridade."
+ ]
+];

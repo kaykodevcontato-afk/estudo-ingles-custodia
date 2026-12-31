@@ -29,3 +29,22 @@ select,input[type=search]{width:100%;padding:12px;border-radius:12px;border:1px 
 table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #21405f;text-align:left}
 footer{text-align:center;color:#7d97b3;padding:24px 12px}
 @media(max-width:560px){.logo{font-size:27px}main{padding:12px}.grid{grid-template-columns:1fr 1fr}.card{padding:12px}}
+
+/* v1.3.0 — leitura fácil no celular */
+body{font-size:17px;line-height:1.65}
+main{padding-bottom:40px}
+.card h3{font-size:19px;line-height:1.45}
+.opt{min-height:56px;padding:16px;font-size:17px;line-height:1.5;border-radius:16px}
+.btn{min-height:52px;padding:13px 18px;font-size:16px}
+nav button{min-height:48px;font-size:15px}
+summary{padding:6px 0;line-height:1.45}
+.coment{font-size:16px;line-height:1.6}
+@media(max-width:560px){
+ header{padding:14px 14px 8px}.logo{font-size:25px}header p{font-size:14px}
+ main{padding:12px 12px 36px}.grid{grid-template-columns:1fr}
+ .card{padding:16px;border-radius:16px}
+ .btn{display:block;width:100%;text-align:center;margin:8px 0 0}
+ label.btn{display:block!important}
+ nav{padding:8px}nav button{padding:10px 12px}
+ .timer{font-size:24px}
+}

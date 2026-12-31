@@ -1,10 +1,14 @@
 const $=s=>document.querySelector(s);
 const app=$('#app');
-let estado=JSON.parse(localStorage.getItem('englishpro')||'{"lidas":[],"acertos":0,"respondidas":0,"erros":[],"simulados":[]}');
+const TODAS_QUESTOES=QUESTOES.concat(typeof QUESTOES_DIFICEIS!=='undefined'?QUESTOES_DIFICEIS:[]);
+let estado;
+try{estado=JSON.parse(localStorage.getItem('englishpro')||'{}')}catch(e){estado={}}
+estado=Object.assign({lidas:[],acertos:0,respondidas:0,erros:[],simulados:[],sessaoSalva:null,ultimaView:'inicio'},estado);
+function salvarSessao(){estado.sessaoSalva=sessao?{tipo:sessao.tipo,questoes:sessao.questoes,i:sessao.i,acertos:sessao.acertos,respostas:sessao.respostas,inicio:sessao.inicio}:null;salvar();}
 function salvar(){localStorage.setItem('englishpro',JSON.stringify(estado));progresso();}
 function progresso(){
-  const total=AULAS.length+QUESTOES.length;
-  const feito=estado.lidas.length+Math.min(estado.respondidas,QUESTOES.length);
+  const total=AULAS.length+TODAS_QUESTOES.length+VF.length;
+  const feito=estado.lidas.length+Math.min(estado.respondidas,TODAS_QUESTOES.length+VF.length);
   const pct=Math.round(feito/total*100);
   $('#progresso').style.width=pct+'%';
   $('#progressoTxt').textContent=`Progresso: ${pct}% • Aulas lidas ${estado.lidas.length}/${AULAS.length} • Questões ${estado.respondidas} • Acerto ${estado.respondidas?Math.round(estado.acertos/estado.respondidas*100):0}%`;
@@ -23,13 +27,20 @@ function inicio(){
   <div class="grid">${Object.entries(DISCIPLINAS).map(([k,d])=>`
     <div class="card"><h3>${d.icone} ${d.nome}</h3>
     <p><span class="tag">${d.questoes} questões na prova</span></p>
-    <p>${AULAS.filter(a=>a[0]===k).length} aulas resumidas • ${QUESTOES.filter(q=>q[0]===k).length} questões comentadas</p>
+    <p>${AULAS.filter(a=>a[0]===k).length} aulas resumidas • ${TODAS_QUESTOES.filter(q=>q[0]===k).length} questões comentadas</p>
     <button class="btn" onclick="aulas('${k}')">Estudar</button>
     <button class="btn alt" onclick="iniciarQuiz('${k}')">Quiz</button></div>`).join('')}
   </div>
   <div class="card" style="margin-top:12px"><h3>📅 Plano sugerido</h3>
   <p>1) Leia 5 aulas por dia marcando como lidas. 2) Faça o quiz da disciplina. 3) Revise os erros. 4) Um simulado completo por semana, com cronômetro.</p>
-  <button class="btn" onclick="ir('simulado')">Fazer simulado de 50</button></div>`;
+  <button class="btn" onclick="ir('simulado')">Fazer simulado de 50</button>
+  <button class="btn alt" onclick="iniciarSimulado(true)">🔥 Simulado difícil IGEDUC</button></div>
+  <div class="card" style="margin-top:12px"><h3>💾 Continuar e backup</h3>
+  <p>Total no site: <b>${TODAS_QUESTOES.length} questões</b> (${QUESTOES.length} normais + ${QUESTOES_DIFICEIS.length} difíceis) + <b>${VF.length} itens V/F</b> = <b>${TODAS_QUESTOES.length+VF.length} itens</b>, ${AULAS.length} aulas e ${FLASHCARDS.length} flashcards.</p>
+  ${estado.sessaoSalva?`<button class="btn" onclick="continuarSessao()">▶️ Continuar de onde parei (questão ${estado.sessaoSalva.i+1}/${estado.sessaoSalva.questoes.length})</button>`:''}
+  <button class="btn alt" onclick="exportarBackup()">⬇️ Baixar backup do progresso</button>
+  <label class="btn alt" style="display:inline-block">⬆️ Restaurar backup<input type="file" accept=".json,application/json" style="display:none" onchange="importarBackup(this)"></label>
+  <p><small>O backup guarda aulas lidas, acertos, erros, simulados e a questão onde tu parou. Guarda o arquivo e restaura em qualquer celular.</small></p></div>`;
 }
 function aulas(filtro='todas'){
   const lista=AULAS.map((a,i)=>({a,i})).filter(({a})=>filtro==='todas'||a[0]===filtro);
@@ -59,27 +70,57 @@ function flash(){
 // Quiz / simulado
 let sessao=null;
 function iniciarQuiz(disc){
-  sessao={tipo:'quiz',questoes:embaralhar(QUESTOES.filter(q=>q[0]===disc)),i:0,acertos:0,respostas:[],inicio:Date.now()};
+  sessao={tipo:'quiz',questoes:embaralhar(TODAS_QUESTOES.filter(q=>q[0]===disc)),i:0,acertos:0,respostas:[],inicio:Date.now()};salvarSessao();
   mostrarQuestao();
 }
 function quiz(){
   app.innerHTML=`<h2>✍️ Quiz por disciplina</h2><div class="grid">
   ${Object.entries(DISCIPLINAS).map(([k,d])=>`<div class="card"><h3>${d.icone} ${d.nome}</h3>
-  <p>${QUESTOES.filter(q=>q[0]===k).length} questões comentadas, correção na hora.</p>
+  <p>${TODAS_QUESTOES.filter(q=>q[0]===k).length} questões comentadas, correção na hora.</p>
   <button class="btn" onclick="iniciarQuiz('${k}')">Começar</button></div>`).join('')}</div>`;
 }
 function simulado(){
   app.innerHTML=`<h2>⏱️ Simulado completo — 50 questões</h2>
   <div class="card"><p>Distribuição igual à prova: Tecnologia 10 • Legislação 10 • Inglês 15 • Pedagógicos 15.</p>
-  <p>Cronômetro ligado. Correção comentada só no final, como na prova.</p>
-  <button class="btn" onclick="iniciarSimulado()">Começar simulado</button></div>
+  <p>Cronômetro ligado e correção comentada em cada questão. Se sair no meio, volta em <b>Continuar de onde parei</b> na tela inicial.</p>
+  <button class="btn" onclick="iniciarSimulado(false)">Simulado normal</button>
+  <button class="btn alt" onclick="iniciarSimulado(true)">🔥 Simulado difícil — nível IGEDUC</button>
+  <p><small>O difícil prioriza as ${QUESTOES_DIFICEIS.length} questões elaboradas novas: caso prático, EXCETO, I-II-III, lei seca e texto em inglês.</small></p></div>
   ${estado.simulados.length?`<div class="card" style="margin-top:12px"><h3>Histórico</h3>${estado.simulados.slice(-5).reverse().map(s=>`<p>${s.data} — <b>${s.acertos}/50</b> (${Math.round(s.acertos/50*100)}%) em ${s.tempo}</p>`).join('')}</div>`:''}`;
 }
-function iniciarSimulado(){
+function iniciarSimulado(dificil){
   const qs=[];
-  for(const [k,d] of Object.entries(DISCIPLINAS))qs.push(...embaralhar(QUESTOES.filter(q=>q[0]===k)).slice(0,d.questoes));
-  sessao={tipo:'simulado',questoes:qs,i:0,acertos:0,respostas:[],inicio:Date.now()};
-  mostrarQuestao();
+  for(const [k,d] of Object.entries(DISCIPLINAS)){
+    if(dificil){
+      const dif=embaralhar(QUESTOES_DIFICEIS.filter(q=>q[0]===k));
+      const norm=embaralhar(QUESTOES.filter(q=>q[0]===k));
+      qs.push(...dif.concat(norm).slice(0,d.questoes));
+    }else qs.push(...embaralhar(TODAS_QUESTOES.filter(q=>q[0]===k)).slice(0,d.questoes));
+  }
+  sessao={tipo:dificil?'simulado-dificil':'simulado',questoes:embaralhar(qs),i:0,acertos:0,respostas:[],inicio:Date.now()};
+  salvarSessao();mostrarQuestao();
+}
+function continuarSessao(){
+  if(!estado.sessaoSalva)return inicio();
+  sessao=estado.sessaoSalva;mostrarQuestao();
+}
+function exportarBackup(){
+  const dados={app:'EnglishPro',versao:'1.3.0',exportadoEm:new Date().toISOString(),estado:estado};
+  const blob=new Blob([JSON.stringify(dados,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='englishpro-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function importarBackup(input){
+  const f=input.files&&input.files[0];if(!f)return;
+  f.text().then(t=>{
+    try{
+      const d=JSON.parse(t);const e=d.estado||d;
+      if(!e||!Array.isArray(e.lidas))throw new Error('inválido');
+      estado=Object.assign({lidas:[],acertos:0,respondidas:0,erros:[],simulados:[],sessaoSalva:null},e);
+      salvar();alert('Backup restaurado! Progresso recuperado.');inicio();
+    }catch(err){alert('Esse arquivo não é um backup válido do English Pro.');}
+  });
 }
 function tempo(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 let timerInt=null;
@@ -89,11 +130,11 @@ function mostrarQuestao(){
   if(!q)return finalizar();
   app.innerHTML=`<p><span class="tag">${DISCIPLINAS[q[0]].icone} ${DISCIPLINAS[q[0]].nome}</span>
   <span class="tag">${q[1]}</span> <b>Questão ${sessao.i+1}/${sessao.questoes.length}</b>
-  ${sessao.tipo==='simulado'?`<span class="timer" id="timer">00:00</span>`:''}</p>
+  ${sessao.tipo.startsWith('simulado')?`<span class="timer" id="timer">00:00</span>`:''}</p>
   <div class="card"><h3>${q[2]}</h3>
   ${q[3].map((op,j)=>`<button class="opt" onclick="responder(${j},this)">${'ABCDE'[j]}) ${op}</button>`).join('')}
   <div id="coment"></div></div>`;
-  if(sessao.tipo==='simulado'){
+  if(sessao.tipo.startsWith('simulado')){
     const t0=sessao.inicio;
     timerInt=setInterval(()=>{const el=$('#timer');if(el)el.textContent=tempo(Date.now()-t0)},500);
   }
@@ -108,14 +149,14 @@ function responder(j,btn){
   const chave=q[2];
   if(!certa&&!estado.erros.includes(chave))estado.erros.push(chave);
   if(certa)estado.erros=estado.erros.filter(e=>e!==chave);
-  salvar();
+  salvarSessao();
   document.querySelectorAll('.opt').forEach((b,k)=>{
     b.disabled=true;
     if(k===q[4])b.classList.add('certa');
     if(k===j&&!certa)b.classList.add('errada');
   });
   $('#coment').innerHTML=`<div class="coment">${certa?'✅ <b>Correta!</b>':'❌ <b>Errada.</b> Resposta certa: <b>'+'ABCDE'[q[4]]+'</b>'}<br>${q[5]}</div>
-  <button class="btn" onclick="sessao.i++;mostrarQuestao()">${sessao.i+1>=sessao.questoes.length?'Ver resultado':'Próxima →'}</button>`;
+  <button class="btn" onclick="sessao.i++;salvarSessao();mostrarQuestao()">${sessao.i+1>=sessao.questoes.length?'Ver resultado':'Próxima →'}</button>`;
 }
 function finalizar(){
   clearInterval(timerInt);
@@ -126,10 +167,11 @@ function finalizar(){
     if(sessao.respostas[i]===q[4])porDisc[q[0]].a++;
   });
   const tempoTxt=tempo(Date.now()-sessao.inicio);
-  if(sessao.tipo==='simulado'){
+  if(sessao.tipo.startsWith('simulado')){
     estado.simulados.push({data:new Date().toLocaleDateString('pt-BR'),acertos:sessao.acertos,tempo:tempoTxt});
     salvar();
   }
+  estado.sessaoSalva=null;salvar();
   app.innerHTML=`<h2>🏁 Resultado: ${sessao.acertos}/${total} (${Math.round(sessao.acertos/total*100)}%)</h2>
   <p>Tempo: <b>${tempoTxt}</b></p>
   <div class="card"><table><tr><th>Disciplina</th><th>Acertos</th></tr>
@@ -139,7 +181,7 @@ function finalizar(){
   <button class="btn alt" onclick="ir('inicio')">Voltar ao início</button>`;
 }
 function erros(){
-  const lista=QUESTOES.filter(q=>estado.erros.includes(q[2]));
+  const lista=TODAS_QUESTOES.filter(q=>estado.erros.includes(q[2]));
   app.innerHTML=`<h2>🔁 Revisão de erros (${lista.length})</h2>`+(lista.length?
     lista.map(q=>`<details class="card"><summary>${DISCIPLINAS[q[0]].icone} ${q[2]}</summary>
     <p>Resposta certa: <b>${'ABCDE'[q[4]]}) ${q[3][q[4]]}</b></p><p class="dica">${q[5]}</p></details>`).join('')+
@@ -147,7 +189,7 @@ function erros(){
     :`<div class="card"><p>Nenhum erro registrado. Faça um quiz ou simulado! 🎉</p></div>`);
 }
 function revisarErros(){
-  sessao={tipo:'quiz',questoes:embaralhar(QUESTOES.filter(q=>estado.erros.includes(q[2]))),i:0,acertos:0,respostas:[],inicio:Date.now()};
+  sessao={tipo:'quiz',questoes:embaralhar(TODAS_QUESTOES.filter(q=>estado.erros.includes(q[2]))),i:0,acertos:0,respostas:[],inicio:Date.now()};salvarSessao();
   mostrarQuestao();
 }
 
