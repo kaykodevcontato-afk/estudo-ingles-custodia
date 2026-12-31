@@ -3,7 +3,7 @@ const app=$('#app');
 const TODAS_QUESTOES=QUESTOES.concat(typeof QUESTOES_DIFICEIS!=='undefined'?QUESTOES_DIFICEIS:[]);
 let estado;
 try{estado=JSON.parse(localStorage.getItem('englishpro')||'{}')}catch(e){estado={}}
-estado=Object.assign({lidas:[],acertos:0,respondidas:0,erros:[],simulados:[],sessaoSalva:null,ultimaView:'inicio',stats:{},planoFeito:[]},estado);
+estado=Object.assign({lidas:[],acertos:0,respondidas:0,erros:[],simulados:[],sessaoSalva:null,ultimaView:'inicio',stats:{},planoFeito:[],contadores:{vfAcertos:0,flashVistos:[]}},estado);
 function salvarSessao(){estado.sessaoSalva=sessao?{tipo:sessao.tipo,questoes:sessao.questoes,i:sessao.i,acertos:sessao.acertos,respostas:sessao.respostas,inicio:sessao.inicio}:null;salvar();}
 function salvar(){localStorage.setItem('englishpro',JSON.stringify(estado));progresso();}
 function progresso(){
@@ -16,7 +16,7 @@ function progresso(){
 function embaralhar(a){return [...a].sort(()=>Math.random()-.5)}
 function ir(view){
   document.querySelectorAll('#menu button').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
-  ({inicio,mentor,ranking,aulas,vf,flash,quiz,simulado,erros,desempenho,plano}[view]||inicio)();
+  ({inicio,mentor,ranking,aulas,vf,flash,quiz,simulado,erros,desempenho,plano,conquistas}[view]||inicio)();
   window.scrollTo(0,0);
 }
 document.querySelectorAll('#menu button').forEach(b=>b.onclick=()=>ir(b.dataset.view));
@@ -65,6 +65,8 @@ function marcarLida(i,filtro){
 }
 let flashI=0,flashVerso=false;
 function flash(){
+  estado.contadores=estado.contadores||{vfAcertos:0,flashVistos:[]};estado.contadores.flashVistos=estado.contadores.flashVistos||[];
+  if(!estado.contadores.flashVistos.includes(flashI%FLASHCARDS.length)){estado.contadores.flashVistos.push(flashI%FLASHCARDS.length);salvar();}
   const [f,v]=FLASHCARDS[flashI%FLASHCARDS.length];
   app.innerHTML=`<h2>🃏 Flashcards (${flashI%FLASHCARDS.length+1}/${FLASHCARDS.length})</h2>
   <div class="card flash" onclick="flashVerso=!flashVerso;flash()"><div>${flashVerso?v:f}<small>toque para virar</small></div></div>
@@ -110,7 +112,7 @@ function continuarSessao(){
   sessao=estado.sessaoSalva;if(sessao.respostas[sessao.i]!==undefined)sessao.i++;salvarSessao();mostrarQuestao();
 }
 function exportarBackup(){
-  const dados={app:'EnglishPro',versao:'1.5.1',exportadoEm:new Date().toISOString(),estado:estado};
+  const dados={app:'EnglishPro',versao:'1.6.0',exportadoEm:new Date().toISOString(),estado:estado};
   const blob=new Blob([JSON.stringify(dados,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='englishpro-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
@@ -174,7 +176,7 @@ function finalizar(){
   });
   const tempoTxt=tempo(Date.now()-sessao.inicio);
   if(sessao.tipo.startsWith('simulado')){
-    estado.simulados.push({data:new Date().toLocaleDateString('pt-BR'),acertos:sessao.acertos,tempo:tempoTxt});
+    estado.simulados.push({data:new Date().toLocaleDateString('pt-BR'),acertos:sessao.acertos,tempo:tempoTxt,pontos:Math.round(((porDisc.tec?porDisc.tec.a*1.25:0)+(porDisc.leg?porDisc.leg.a*1.25:0)+(porDisc.ing?porDisc.ing.a*2.5:0)+(porDisc.ped?porDisc.ped.a*2.5:0))*10)/10});
     salvar();
   }
   estado.sessaoSalva=null;salvar();
@@ -242,7 +244,7 @@ function responderVF(resp,btn){
   if(btn.disabled)return;
   const certa=resp===it[2];
   if(certa)vfSessao.acertos++;
-  estado.respondidas++;if(certa)estado.acertos++;salvar();
+  estado.respondidas++;if(certa){estado.acertos++;estado.contadores=estado.contadores||{vfAcertos:0,flashVistos:[]};estado.contadores.vfAcertos=(estado.contadores.vfAcertos||0)+1;}salvar();
   document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
   btn.classList.add(certa?'certa':'errada');
   document.getElementById('coment').innerHTML=`<div class="coment">${certa?'✅ <b>Correto!</b>':'❌ <b>Errado.</b> É <b>'+(it[2]?'Verdadeiro':'Falso')+'</b>'}<br>${it[3]}</div>
@@ -368,6 +370,53 @@ function marcarPlano(i){
   estado.planoFeito=estado.planoFeito||[];
   estado.planoFeito=estado.planoFeito.includes(i)?estado.planoFeito.filter(x=>x!==i):[...estado.planoFeito,i];
   salvar();plano();
+}
+
+
+function listaConquistas(){
+  const c=estado.contadores||{vfAcertos:0,flashVistos:[]};
+  const stats=estado.stats||{};
+  const pct=k=>{const st=stats[k];return st&&st.t>=20?st.a/st.t*100:0};
+  const melhorSim=Math.max(0,...estado.simulados.map(s=>s.pontos||0));
+  return [
+  ['🌱','Primeiro passo','Responder a primeira questão',estado.respondidas,1],
+  ['🎯','Aquecendo','10 acertos no total',estado.acertos,10],
+  ['🔥','Em chamas','50 acertos no total',estado.acertos,50],
+  ['🏆','Centenário','100 acertos no total',estado.acertos,100],
+  ['👑','Lenda dos 200','200 acertos no total',estado.acertos,200],
+  ['📚','Leitor','10 aulas lidas',estado.lidas.length,10],
+  ['📖','Estudioso','30 aulas lidas',estado.lidas.length,30],
+  ['🎓','Edital dominado','Todas as 60 aulas lidas',estado.lidas.length,60],
+  ['⏱️','Primeira prova','Terminar um simulado de 50',estado.simulados.length,1],
+  ['✅','Acima do corte','70+ pontos num simulado',melhorSim,70],
+  ['🏅','Nota de aprovado','80+ pontos num simulado',melhorSim,80],
+  ['💎','Quase gabarito','90+ pontos num simulado',melhorSim,90],
+  ['🗓️','Semana perfeita','7 dias do plano feitos',(estado.planoFeito||[]).length,7],
+  ['📅','Reta final','15 dias do plano feitos',(estado.planoFeito||[]).length,15],
+  ['✔️','Olho de banca','20 acertos no treino V/F',c.vfAcertos||0,20],
+  ['🃏','Memória afiada','25 flashcards vistos',(c.flashVistos||[]).length,25],
+  ['🇬🇧','English Master','Inglês com 80%+ (20+ questões)',Math.round(pct('ing')),80],
+  ['🧑‍🏫','Mestre pedagógico','Pedagógicos com 80%+ (20+ questões)',Math.round(pct('ped')),80],
+  ['⚖️','Guardião da lei','Legislação com 80%+ (20+ questões)',Math.round(pct('leg')),80],
+  ['💻','Tech teacher','Tecnologia com 80%+ (20+ questões)',Math.round(pct('tec')),80],
+  ['🥇','Completo','Todas as disciplinas com 70%+',Object.keys(DISCIPLINAS).filter(k=>pct(k)>=70).length,4],
+  ];
+}
+function conquistas(){
+  const lista=listaConquistas();
+  const abertas=lista.filter(x=>x[3]>=x[4]).length;
+  app.innerHTML=`<h2>🏅 Conquistas — álbum de selos</h2>
+  <div class="card prova"><h3>${abertas}/${lista.length} selos conquistados</h3>
+  <div class="bar"><div style="width:${Math.round(abertas/lista.length*100)}%"></div></div>
+  <p>Igual game: bateu a meta, o selo acende. Os cinzas mostram quanto falta.</p></div>
+  <div class="album">${lista.map(([icone,nome,desc,atual,meta])=>{
+    const ok=atual>=meta;const p=Math.min(100,Math.round(atual/meta*100));
+    return `<div class="selo ${ok?'aberto':'fechado'}">
+    <div class="selo-icone">${ok?icone:'🔒'}</div>
+    <b>${nome}</b><small>${desc}</small>
+    <div class="bar"><div style="width:${p}%"></div></div>
+    <small>${ok?'✅ Conquistado!':Math.min(atual,meta)+' / '+meta}</small></div>`}).join('')}
+  </div>`;
 }
 
 progresso();inicio();
